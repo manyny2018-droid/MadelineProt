@@ -1,0 +1,414 @@
+import { immutableJSONPatch } from 'immutable-json-patch';
+import {
+    camelcase,
+    matchHostname,
+    computeLimitedSiteObject,
+    isSupportedVersion,
+    isFeatureBroken,
+    isUnprotectedDomain,
+} from './utils.js';
+import { URLPattern } from 'urlpattern-polyfill';
+
+/**
+ * This class is extended by each feature to implement remote config handling:
+ * - Parsing the remote config, with conditional logic applied,
+ * - Providing API for features to check if they are enabled,
+ * - Providing API for features to get their config.
+ * - For external scripts, it provides API to update the site object for the feature, e.g when the URL has changed.
+ */
+export default class ConfigFeature {
+    /** @type {string} */
+    name;
+
+    /**
+     * @type {import('./content-scope-features.js').LoadArgs}
+     */
+    #args;
+
+    /**
+     * @param {string} name
+     * @param {import('./content-scope-features.js').LoadArgs} args
+     */
+    constructor(name, args) {
+        this.name = name;
+        this.#args = args;
+    }
+
+    /**
+     * Call this when the top URL has changed, to recompute the site object.
+     * This is used to update the path matching for urlPattern.
+     */
+    recomputeSiteObject() {
+        if (this.#args) {
+            this.#args.site = computeLimitedSiteObject();
+        }
+    }
+
+    get args() {
+        return this.#args;
+    }
+
+    set args(args) {
+        this.#args = args;
+    }
+
+    get featureSettings() {
+        // TODO refactor to make faster
+        const featureSettings = {};
+        const features = this.bundledConfig.features || {};
+        for (const [featureName, feature] of Object.entries(features)) {
+            featureSettings[featureName] = feature.settings;
+        }
+        return featureSettings;
+    }
+
+    /**
+     * Given a config key, interpret the value as a list of conditionals objects, and return the elements that match the current page
+     * Consider in your feature using patchSettings instead as per `getFeatureSetting`.
+     * @param {string} featureKeyName
+     * @return {any[]}
+     * @protected
+     */
+    matchConditionalFeatureSetting(featureKeyName) {
+        const conditionalChanges = this._getFeatureSettings()?.[featureKeyName] || [];
+        return conditionalChanges.filter((rule) => {
+            let condition = rule.condition;
+            // Support shorthand for domain matching for backwards compatibility
+            if (condition === undefined && 'domain' in rule) {
+                condition = this._domainToConditonBlocks(rule.domain);
+            }
+            return this._matchConditionalBlockOrArray(condition);
+        });
+    }
+
+    /**
+     * Takes a list of domains and returns a list of condition blocks
+     * @param {string|string[]} domain
+     * @returns {ConditionBlock[]}
+     */
+    _domainToConditonBlocks(domain) {
+        if (Array.isArray(domain)) {
+            return domain.map((domain) => ({ domain }));
+        } else {
+            return [{ domain }];
+        }
+    }
+
+    /**
+     * Used to match conditional changes for a settings feature.
+     * @typedef {object} ConditionBlock
+     * @property {string[] | string} [domain]
+     * @property {object} [urlPattern]
+     * @property {object} [experiment]
+     * @property {string} [experiment.experimentName]
+     * @property {string} [experiment.cohort]
+     */
+
+    /**
+     * Takes multiple conditional blocks and returns true if any apply.
+     * @param {ConditionBlock|ConditionBlock[]} conditionBlock
+     * @returns {boolean}
+     */
+    _matchConditionalBlockOrArray(conditionBlock) {
+        if (Array.isArray(conditionBlock)) {
+            return conditionBlock.some((block) => this._matchConditionalBlock(block));
+        }
+        return this._matchConditionalBlock(conditionBlock);
+    }
+
+    /**
+     * Takes a conditional block and returns true if it applies.
+     * All conditions must be met to return true.
+     * @param {ConditionBlock} conditionBlock
+     * @returns {boolean}
+     */
+    _matchConditionalBlock(conditionBlock) {
+        // List of conditions that we support currently, these return truthy if the condition is met
+        /** @type {Record<string, (conditionBlock: ConditionBlock) => boolean>} */
+        const conditionChecks = {
+            domain: this._matchDomainConditional,
+            urlPattern: this._matchUrlPatternConditional,
+            experiment: this._matchExperimentConditional,
+        };
+
+        for (const key in conditionBlock) {
+            /*
+               Unsupported condition so fail for backwards compatibility
+               If you wish to support older clients you should create an old condition block
+               without the unsupported key also.
+               Such as:
+               [
+                    {
+                        condition: {
+                                domain: 'example.com'
+                        }
+                    },
+                    {
+                        condition: {
+                                domain: 'example.com',
+                                newKey: 'value'
+                        }
+                    }
+                ]
+             */
+            if (!conditionChecks[key]) {
+                return false;
+            } else if (!conditionChecks[key].call(this, conditionBlock)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Takes a condition block and returns true if the current experiment matches the experimentName and cohort.
+     * Expects:
+     * ```json
+     * {
+     *   "experiment": {
+     *      "experimentName": "experimentName",
+     *      "cohort": "cohort-name"
+     *    }
+     * }
+     * ```
+     * Where featureName "contentScopeExperiments" has a subfeature "experimentName" and cohort "cohort-name"
+     * @param {ConditionBlock} conditionBlock
+     * @returns {boolean}
+     */
+    _matchExperimentConditional(conditionBlock) {
+        if (!conditionBlock.experiment) return false;
+        const experiment = conditionBlock.experiment;
+        if (!experiment.experimentName || !experiment.cohort) return false;
+        const currentCohorts = this.args?.currentCohorts;
+        if (!currentCohorts) return false;
+        return currentCohorts.some((cohort) => {
+            return (
+                cohort.feature === 'contentScopeExperiments' &&
+                cohort.subfeature === experiment.experimentName &&
+                cohort.cohort === experiment.cohort
+            );
+        });
+    }
+
+    /**
+     * Takes a condtion block and returns true if the current url matches the urlPattern.
+     * @param {ConditionBlock} conditionBlock
+     * @returns {boolean}
+     */
+    _matchUrlPatternConditional(conditionBlock) {
+        const url = this.args?.site.url;
+        if (!url) return false;
+        if (typeof conditionBlock.urlPattern === 'string') {
+            // Use the current URL as the base for matching
+            return new URLPattern(conditionBlock.urlPattern, url).test(url);
+        }
+        const pattern = new URLPattern(conditionBlock.urlPattern);
+        return pattern.test(url);
+    }
+
+    /**
+     * Takes a condition block and returns true if the current domain matches the domain.
+     * @param {ConditionBlock} conditionBlock
+     * @returns {boolean}
+     */
+    _matchDomainConditional(conditionBlock) {
+        if (!conditionBlock.domain) return false;
+        const domain = this.args?.site.domain;
+        if (!domain) return false;
+        if (Array.isArray(conditionBlock.domain)) {
+            // Explicitly check for an empty array as matchHostname will return true a single item array that matches
+            return false;
+        }
+        return matchHostname(domain, conditionBlock.domain);
+    }
+
+    /**
+     * Return the settings object for a feature
+     * @param {string} [featureName] - The name of the feature to get the settings for; defaults to the name of the feature
+     * @returns {any}
+     */
+    _getFeatureSettings(featureName) {
+        const camelFeatureName = featureName || this.currentFeatureName;
+        return this.bundledConfig.features[camelFeatureName].settings || {};
+    }
+
+    get currentFeatureName() {
+        return camelcase(this.name);
+    }
+
+    get currentFeatureConfig() {
+        const output = this.bundledConfig.features[this.currentFeatureName];
+        return output;
+    }
+
+    isEnabled() {
+        if (!this.currentFeatureConfig) {
+            if (this.#args?.debug) {
+                throw new Error(`Feature ${this.currentFeatureName} didn't have config`);
+            }
+            return false;
+        }
+        if (isUnprotectedDomain(this.#args.site.domain, this.currentFeatureConfig.exceptions)) return false;
+        if (isFeatureBroken(this.args, this.currentFeatureName)) return false;
+        const platformVersion = this.args?.platform?.version;
+        // Check that the platform supports minSupportedVersion checks and that the feature has a minSupportedVersion
+        if (this.currentFeatureConfig.minSupportedVersion && platformVersion) {
+            if (!isSupportedVersion(this.currentFeatureConfig.minSupportedVersion, platformVersion)) {
+                return false;
+            }
+        }
+        let state = this.currentFeatureConfig.state;
+        if (state === undefined && this.currentFeatureName in this.#args.platformSpecificFeatures) {
+            state = "enabled";
+        }
+        const matchingConditionBlocks = this._matchingConditionBlocks();
+        for (const match of matchingConditionBlocks) {
+            if ('state' in match) {
+                state = match.state;
+            }
+        }
+        return state === 'enabled';
+    }
+
+    /**
+     * Returns any matching conditional blocks for the feature.
+     * This is used for patchSettings or feature enabling.
+     * @returns {any[]}
+     */
+    _matchingConditionBlocks(featureName) {
+        const result = this._getFeatureSettings(featureName);
+        // We only support one of these keys at a time, where conditionalChanges takes precedence
+        let conditionalMatches = [];
+        // Presence check using result to avoid the [] default response
+        if (result?.conditionalChanges) {
+            conditionalMatches = this.matchConditionalFeatureSetting('conditionalChanges');
+        } else {
+            conditionalMatches = this.matchConditionalFeatureSetting('domains');
+        }
+        return conditionalMatches;
+    }
+
+    /**
+     * For simple boolean settings, return true if the setting is 'enabled'
+     * For objects, verify the 'state' field is 'enabled'.
+     * This allows for future forwards compatibility with more complex settings if required.
+     * For example:
+     * ```json
+     * {
+     *    "toggle": "enabled"
+     * }
+     * ```
+     * Could become later (without breaking changes):
+     * ```json
+     * {
+     *   "toggle": {
+     *       "state": "enabled",
+     *       "someOtherKey": 1
+     *   }
+     * }
+     * ```
+     * This also supports domain overrides as per `getFeatureSetting`.
+     * @param {string} featureKeyName
+     * @param {string} [featureName]
+     * @returns {boolean}
+     */
+    getFeatureSettingEnabled(featureKeyName, featureName) {
+        const result = this.getFeatureSetting(featureKeyName, featureName);
+        if (typeof result === 'object') {
+            return result.state === 'enabled';
+        }
+        return result === 'enabled';
+    }
+
+    /**
+     * Return a specific setting from the feature settings
+     * If the "settings" key within the config has a "conditionalChanges" key, it will be used to override the settings.
+     * This uses JSONPatch to apply the patches to settings before getting the setting value.
+     * For example.com getFeatureSettings('val') will return 1:
+     * ```json
+     *  {
+     *      "settings": {
+     *         "conditionalChanges": [
+     *             {
+     *                "domain": "example.com",
+     *                "patchSettings": [
+     *                    { "op": "replace", "path": "/val", "value": 1 }
+     *                ]
+     *             }
+     *         ]
+     *      }
+     *  }
+     * ```
+     * "domain" can either be a string or an array of strings.
+     * Additionally we support urlPattern for more complex matching.
+     * For example.com getFeatureSettings('val') will return 1:
+     * ```json
+     * {
+     *    "settings": {
+     *       "conditionalChanges": [
+     *          {
+     *            "condition": {
+     *                "urlPattern": "https://example.com/*",
+     *            },
+     *            "patchSettings": [
+     *                { "op": "replace", "path": "/val", "value": 1 }
+     *            ]
+     *          }
+     *       ]
+     *   }
+     * }
+     * ```
+     * We also support multiple conditions:
+     * ```json
+     * {
+     *    "settings": {
+     *       "conditionalChanges": [
+     *          {
+     *            "condition": [
+     *                {
+     *                    "urlPattern": "https://example.com/*",
+     *                },
+     *                {
+     *                    "urlPattern": "https://other.com/path/something",
+     *                },
+     *            ],
+     *            "patchSettings": [
+     *                { "op": "replace", "path": "/val", "value": 1 }
+     *            ]
+     *          }
+     *       ]
+     *   }
+     * }
+     * ```
+     *
+     * For boolean states you should consider using getFeatureSettingEnabled.
+     * @param {string} featureKeyName
+     * @param {string} [featureName]
+     * @returns {any}
+     */
+    getFeatureSetting(featureKeyName, featureName) {
+        let result = this._getFeatureSettings(featureName);
+        if (featureKeyName in ['domains', 'conditionalChanges']) {
+            throw new Error(`${featureKeyName} is a reserved feature setting key name`);
+        }
+        const conditionalMatches = this._matchingConditionBlocks(featureName);
+        for (const match of conditionalMatches) {
+            if (match.patchSettings === undefined) {
+                continue;
+            }
+            try {
+                result = immutableJSONPatch(result, match.patchSettings);
+            } catch (e) {
+                console.error('Error applying patch settings', e);
+            }
+        }
+        return result?.[featureKeyName];
+    }
+
+    /**
+     * @returns {import('./utils.js').RemoteConfig}
+     **/
+    get bundledConfig() {
+        return this.#args.bundledConfig;
+    }
+}
