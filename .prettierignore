@@ -1,0 +1,13 @@
+build/**/*
+docs/**/*
+!injected/docs/**/*
+injected/src/types
+special-pages/pages/**/types
+injected/integration-test/extension/contentScope.js
+**/*.json
+**/*.md
+!injected/docs/**/*.md
+**/*.html
+!injected/integration-test/test-pages/*
+**/*.har
+**/*.css
