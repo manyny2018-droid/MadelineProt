@@ -1,0 +1,34 @@
+{
+  "compilerOptions": {
+    "target": "es2021",
+    "module": "ESNext",
+    "moduleResolution": "node",
+    "alwaysStrict": true,
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "noImplicitReturns": true,
+    "strictNullChecks": true,
+    "resolveJsonModule": true
+  },
+  "include": [
+    "src",
+    "scripts",
+    "unit-test",
+    "integration-test",
+    "inject",
+    "packages",
+    "playwright.config.js",
+    "script-overload-snapshots",
+    "./src/features/duckplayer/duckplayer-settings.ts"
+  ],
+  "exclude": [
+    "snapshots/script-overload-snapshots",
+    "integration-test/pages",
+    "integration-test/extension",
+    "packages/special-pages/pages/**/public",
+    "packages/special-pages/playwright-report",
+    "packages/special-pages/test-results",
+    "docs"
+  ]
+}
