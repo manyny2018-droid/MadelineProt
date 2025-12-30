@@ -1,0 +1,22 @@
+{
+  "readme": "This is a test config for the message bridge",
+  "version": 123,
+  "unprotectedTemporary": [],
+  "features": {
+    "favicon": {
+      "state": "disabled",
+      "exceptions": []
+    },
+    "navigatorInterface": {
+      "state": "enabled",
+      "exceptions": []
+    },
+    "messageBridge": {
+      "exceptions": [],
+      "state": "enabled",
+      "settings": {
+        "exampleFeature": "disabled"
+      }
+    }
+  }
+}

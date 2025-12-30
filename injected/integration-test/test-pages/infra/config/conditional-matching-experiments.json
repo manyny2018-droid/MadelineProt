@@ -1,0 +1,98 @@
+{
+  "readme": "This is a test config for the conditional matching experiments infra",
+  "unprotectedTemporary": [],
+  "version": 123,
+    "features": {
+      "contentScopeExperiments": {
+        "hash": "made-up-hash",
+        "exceptions": [],
+        "state": "enabled",
+        "features": {
+          "bloops": {
+            "state": "enabled",
+            "rollout": {
+              "steps": [
+                { "percent": 10 }
+              ]
+            },
+            "cohorts": [
+              {
+                "name": "control",
+                "weight": 1
+              },
+              {
+                "name": "treatment",
+                "weight": 1
+              }
+            ]
+          },
+          "test": {
+            "state": "enabled",
+            "rollout": {
+              "steps": [
+                { "percent": 10 }
+              ]
+            },
+            "cohorts": [
+              {
+                "name": "control",
+                "weight": 1
+              },
+              {
+                "name": "treatment",
+                "weight": 1
+              }
+            ]
+          }
+        }
+      },
+      "apiManipulation": {
+        "state": "enabled",
+        "hash": "made-up-hash",
+        "exceptions": [],
+        "settings": {
+          "apiChanges": {
+            "Navigator.prototype.hardwareConcurrency": {
+              "type": "descriptor",
+              "getterValue": {
+                "type": "number",
+                "value": 100
+              }
+            }
+          },
+          "conditionalChanges": [
+            {
+              "condition": {
+                "experiment": {
+                  "experimentName": "bloops",
+                  "cohort": "treatment"
+                }
+              },
+              "patchSettings": [
+                {
+                  "op": "replace",
+                  "path": "/apiChanges/Navigator.prototype.hardwareConcurrency/getterValue/value",
+                  "value": 200
+                }
+              ]
+            },
+            {
+              "condition": {
+                "experiment": {
+                  "experimentName": "bloops",
+                  "cohort": "control"
+                }
+              },
+              "patchSettings": [
+                {
+                  "op": "replace",
+                  "path": "/apiChanges/Navigator.prototype.hardwareConcurrency/getterValue/value",
+                  "value": 300
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+}
