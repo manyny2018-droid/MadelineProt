@@ -1,0 +1,282 @@
+{
+  "smartling": {
+    "string_format": "icu",
+    "translate_paths": [
+      {
+        "path": "*/title",
+        "key": "{*}/title",
+        "instruction": "*/note"
+      }
+    ]
+  },
+  "page_title": {
+    "title": "Settings",
+    "note": "The main page title"
+  },
+  "search": {
+    "title": "Search",
+    "note": "The placeholder text in a search input field."
+  },
+  "search_settings": {
+    "title": "Search",
+    "note": ""
+  },
+  "empty_title": {
+    "title": "Nothing to see here!",
+    "note": "Text shown where there are no remaining history entries"
+  },
+  "empty_text": {
+    "title": "No results",
+    "note": "Placeholder text when there's no results to show"
+  },
+  "no_results_title": {
+    "title": "No results found for {term}",
+    "note": "The placeholder {term} will be dynamically replaced with the search term entered by the user. For example, if the user searches for 'cats', the title will become 'No results found for cats'."
+  },
+  "no_results_text": {
+    "title": "Try searching for a different keyword.",
+    "note": "Placeholder text when a search gave no results."
+  },
+  "group_title_protections": {
+    "title": "Privacy Protections",
+    "note": ""
+  },
+  "group_title_privacyPro": {
+    "title": "Privacy Pro",
+    "note": ""
+  },
+  "group_title_other": {
+    "title": "Other Settings",
+    "note": ""
+  },
+  "status_on": {
+    "title": "On",
+    "note": "Option indicating that the default browser setting is turned on"
+  },
+  "status_on_private": {
+    "title": "Always On",
+    "note": "Option indicating that a setting is 'always on' meaning the use cannot configure it"
+  },
+  "status_off": {
+    "title": "Off",
+    "note": "Option indicating that the default browser setting is turned off"
+  },
+  "webTrackingProtection.screenTitle": {
+    "title": "Web Tracking Protection",
+    "note": "Heading for the web tracking protection settings section"
+  },
+  "webTrackingProtection.base.ddg_tracking_info": {
+    "title": "DuckDuckGo automatically blocks hidden trackers as you browse the web.",
+    "note": "Informational text explaining how DuckDuckGo protects against trackers"
+  },
+  "webTrackingProtection.base.learn_more_tracking": {
+    "title": "Learn More",
+    "note": "Link text for additional information about tracking protection"
+  },
+  "webTrackingProtection.gpc.global_privacy_opt": {
+    "title": "Enable Global Privacy Control",
+    "note": "Checkbox option for enabling the Global Privacy Control feature"
+  },
+  "webTrackingProtection.gpc.global_privacy_info": {
+    "title": "Tells participating websites not to sell or share your data.",
+    "note": "Explanation of what the Global Privacy Control feature does"
+  },
+  "webTrackingProtection.gpc.learn_more_gpc": {
+    "title": "Learn More",
+    "note": "Link text for additional information about Global Privacy Control"
+  },
+  "vpn.screenTitle": {
+    "title": "VPN",
+    "note": ""
+  },
+  "vpn.enable_button": {
+    "title": "Open VPN...",
+    "note": ""
+  },
+  "vpn.location.section_title": {
+    "title": "Location",
+    "note": ""
+  },
+  "vpn.location.nearest.title": {
+    "title": "Nearest Location",
+    "note": ""
+  },
+  "vpn.location.nearest.text": {
+    "title": "Automatically connect to the nearest server we can find",
+    "note": ""
+  },
+  "vpn.location.button_label": {
+    "title": "Change...",
+    "note": ""
+  },
+  "sync.screenTitle": {
+    "title": "Sync & Backup",
+    "note": ""
+  },
+  "sync.other": {
+    "title": "Other Options"
+  },
+  "sync.other.backup": {
+    "title": "Sync and Back Up This Device"
+  },
+  "sync.other.recover": {
+    "title": "Recover Synced Data"
+  },
+  "sync.start.title": {
+    "title": "Begin Syncing"
+  },
+  "sync.start.description": {
+    "title": "Securely sync bookmarks and passwords between your devices."
+  },
+  "sync.start.begin": {
+    "title": "Sync With Another Device"
+  },
+  "sync.start.info": {
+    "title": "Your data is end-to-end encrypted, and DuckDuckGo does not have access to the encryption key."
+  },
+  "privateSearch.screenTitle": {
+    "title": "Private Search",
+    "note": "Heading for the private search settings section"
+  },
+  "privateSearch.base.ddg_private_search_info": {
+    "title": "DuckDuckGo Private Search is your default search engine, so you can search the web without being tracked.",
+    "note": "Informational text explaining the privacy benefit of using DuckDuckGo as the default search engine"
+  },
+  "privateSearch.base.learn_more_link": {
+    "title": "Learn More",
+    "note": "Link text for additional information about private search"
+  },
+  "privateSearch.base.autocomplete_opt": {
+    "title": "Autocomplete suggestions",
+    "note": "Checkbox option for enabling autocomplete suggestions in search"
+  },
+  "privacyPro.screenTitle": {
+    "title": "Privacy Pro"
+  },
+  "privacyPro.signup.title": {
+    "title": "Protect your connection and identity with Privacy Pro"
+  },
+  "privacyPro.signup.description": {
+    "title": "Three premium protections in one subscription."
+  },
+  "privacyPro.signup.get": {
+    "title": "Get Privacy Pro"
+  },
+  "privacyPro.signup.already": {
+    "title": "I Have a Subscription"
+  },
+  "privacyPro.vpn.title": {
+    "title": "VPN"
+  },
+  "privacyPro.vpn.description": {
+    "title": "Full-device protection with the VPN built for speed and security."
+  },
+  "privacyPro.pir.title": {
+    "title": "Personal Information Removal"
+  },
+  "privacyPro.pir.description": {
+    "title": "Find and remove your personal information from sites that store and sell it."
+  },
+  "privacyPro.id.title": {
+    "title": "Identity Theft Restoration"
+  },
+  "privacyPro.id.description": {
+    "title": "Get help restoring stolen accounts and financial losses in the event of identity theft."
+  },
+  "privacyPro.help.title": {
+    "title": "Need help with Privacy Pro?"
+  },
+  "privacyPro.help.description": {
+    "title": "Get answers to frequently asked questions or contact Privacy Pro support from our help pages. Feature availability varies by country."
+  },
+  "privacyPro.links.faq": {
+    "title": "FAQs and Support"
+  },
+  "privacyPro.links.terms": {
+    "title": "Privacy Policy and Terms of Service"
+  },
+  "general.screenTitle": {
+    "title": "General",
+    "note": ""
+  },
+  "emailProtection.screenTitle": {
+    "title": "Email Protection",
+    "note": ""
+  },
+  "emailProtection.ddg_email_protection_info": {
+    "title": "Block email trackers and hide your address without switching your email provider.",
+    "note": ""
+  },
+  "emailProtection.learn_more_link": {
+    "title": "Learn More",
+    "note": ""
+  },
+  "emailProtection.enable_button": {
+    "title": "Enable Email Protection",
+    "note": ""
+  },
+  "emailProtection.enabledFor": {
+    "title": "Autofill enabled in this browser for: shaneosbourne@duck.com"
+  },
+  "emailProtection.manage": {
+    "title": "Manage Account"
+  },
+  "emailProtection.disable": {
+    "title": "Disable Email Protection Autofill"
+  },
+  "emailProtection.support": {
+    "title": "Support"
+  },
+  "defaultBrowser.screenTitle": {
+    "title": "Default Browser",
+    "note": "Heading for the default browser settings section"
+  },
+  "defaultBrowser.off_opt": {
+    "title": "Off",
+    "note": "Option indicating that the default browser setting is turned off"
+  },
+  "defaultBrowser.ddg_not_default": {
+    "title": "DuckDuckGo is not your default browser.",
+    "note": "Notification message indicating that DuckDuckGo is not set as the default browser"
+  },
+  "defaultBrowser.ddg_is_default": {
+    "title": "DuckDuckGo is your default browser.",
+    "note": "Notification message indicating that DuckDuckGo is not set as the default browser"
+  },
+  "defaultBrowser.make_ddg_default": {
+    "title": "Make DuckDuckGo Default...",
+    "note": "Button text to set DuckDuckGo as the default browser"
+  },
+  "defaultBrowser.shortcuts.head": {
+    "title": "Shortcuts",
+    "note": "Heading for the shortcuts settings section"
+  },
+  "defaultBrowser.shortcuts.ddg_not_in_dock": {
+    "title": "DuckDuckGo is not added to the Dock.",
+    "note": "Notification message indicating that DuckDuckGo is not added to the Dock"
+  },
+  "defaultBrowser.shortcuts.ddg_is_in_dock": {
+    "title": "DuckDuckGo is added to the Dock.",
+    "note": "Notification message indicating that DuckDuckGo is not added to the Dock"
+  },
+  "defaultBrowser.shortcuts.add_to_dock": {
+    "title": "Add to Dock...",
+    "note": "Button text to add DuckDuckGo to the Dock"
+  },
+  "cookiePopupProtection.screenTitle": {
+    "title": "Cookie Pop-Up Protection",
+    "note": "Heading for the cookie pop-up protection settings section"
+  },
+  "cookiePopupProtection.base.ddg_cookie_info": {
+    "title": "DuckDuckGo will try to select the most private settings available and hide these pop-ups for you.",
+    "note": "Informational text explaining how DuckDuckGo handles cookie consent pop-ups"
+  },
+  "cookiePopupProtection.base.learn_more_link": {
+    "title": "Learn More",
+    "note": "Link text for additional information about cookie pop-up protection"
+  },
+  "cookiePopupProtection.base.auto_handle_cookie_opt": {
+    "title": "Automatically handle cookie pop-ups",
+    "note": "Checkbox option for enabling automatic handling of cookie consent pop-ups"
+  }
+}
