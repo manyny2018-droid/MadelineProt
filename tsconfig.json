@@ -1,0 +1,43 @@
+{
+  "compilerOptions": {
+    "target": "es2021",
+    "module": "ESNext",
+    "moduleResolution": "node",
+    "alwaysStrict": true,
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "noImplicitReturns": true,
+    "strictNullChecks": true,
+    "resolveJsonModule": true,
+    "jsx": "react",
+    "jsxFactory": "h",
+    "jsxFragmentFactory": "Fragment",
+    "allowSyntheticDefaultImports": true,
+    "skipLibCheck": true
+  },
+  "include": [
+    "injected/src",
+    "injected/scripts",
+    "injected/unit-test",
+    "injected/integration-test",
+    "injected/entry-points",
+    "unit-test",
+    "types-generator",
+    "special-pages",
+    "messaging",
+    "playwright.config.js",
+    "injected",
+    "injected/src/globals.d.ts",
+    "injected/src/features/duckplayer/duckplayer-settings.ts",
+    "typedoc.js"
+  ],
+  "exclude": [
+    "injected/integration-test/test-pages",
+    "injected/integration-test/extension",
+    "special-pages/pages/**/public",
+    "special-pages/playwright-report",
+    "special-pages/test-results",
+    "docs"
+  ]
+}
