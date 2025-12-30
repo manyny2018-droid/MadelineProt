@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "Activity Data",
+  "properties": {
+    "activity": {
+      "type": "array",
+      "items": {
+        "$ref": "types/activity-domain-activity.json"
+      }
+    }
+  },
+  "required": ["activity"]
+}

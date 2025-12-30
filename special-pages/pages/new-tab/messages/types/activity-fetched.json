@@ -1,0 +1,17 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "title": "Activity Data (Fetched)",
+    "properties": {
+      "totalTrackersBlocked": {
+        "type": "integer"
+      },
+      "urls": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": ["urls", "totalTrackersBlocked"]
+  }
