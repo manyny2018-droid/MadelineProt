@@ -1,0 +1,18 @@
+.DS_Store
+node_modules/
+.swiftpm
+.env
+.build/
+build/
+docs/
+/screens
+test-results/
+playwright-report/
+Sources/ContentScopeScripts/dist/
+test-results
+!Sources/ContentScopeScripts/dist/pages/.gitignore
+
+# Local Netlify folder
+.netlify
+# VS Code user config
+.vscode
