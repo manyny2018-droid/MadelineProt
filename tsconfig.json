@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "es2021",
+    "moduleResolution": "node",
+    "alwaysStrict": true,
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true
+  },
+  "include": [
+    "src",
+    "scripts",
+    "unit-test",
+    "integration-test",
+    "inject"
+  ],
+  "exclude": [
+    "integration-test/pages",
+    "integration-test/extension",
+  ]
+}
