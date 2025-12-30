@@ -1,0 +1,8 @@
+build/
+docs/
+/lib
+Sources/ContentScopeScripts/dist/
+integration-test/extension/contentScope.js
+integration-test/pages/build
+packages/special-pages/pages/**/public
+script-overload-snapshots/
