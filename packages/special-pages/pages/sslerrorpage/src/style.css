@@ -1,0 +1,64 @@
+:root {
+    /* Light theme colors */
+    --background-color:  #eee;
+    --text-color: rgba(0, 0, 0, 0.84);
+    --border-color: rgba(0, 0, 0, 0.10);
+    --warning-container-bg: #FFF;
+    --advanced-info-bg: rgba(0, 0, 0, 0.03);
+    --button-bg: #FFF;
+    --button-active-bg:#e0e0e0;
+    --button-text: #000000;
+    --leave-site-btn-bg: linear-gradient(180deg, #4266D8 0%, #224CD2 100%);
+    --leave-site-btn-border-color: rgba(40, 145, 255, 0.05);
+    --leave-site-btn-shadow-color: rgba(40, 145, 255, 0.10);
+    --accept-risk-color: black;
+
+    /* Dark theme colors */
+    --background-color-dark: #333333;
+    --text-color-dark: #FFFFFFD6;
+    --border-color-dark: rgba(255, 255, 255, 0.3);
+    --warning-container-bg-dark: #222222;
+    --advanced-info-bg-dark: #2F2F2F;
+    --button-bg-dark: #333333;
+    --button-active-bg-dark:#757575;
+    --button-text-dark: #FFFFFF;
+    --leave-site-btn-bg-dark: linear-gradient(180deg, #4266D8 0%, #224CD2 100%);
+    --leave-site-btn-border-color-dark: rgba(40, 145, 255, 0.2);
+    --leave-site-btn-shadow-color-dark: rgba(40, 145, 255, 0.3);
+    --accept-risk-color-dark: #CCCCCC;
+
+    --max-height-for-query: 320px;
+}
+
+/* Base styles */
+html, body {
+    height: 100%;
+    margin: 0;
+    background-color: var(--background-color);
+    color: var(--text-color);
+}
+
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: auto;
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --background-color: var(--background-color-dark);
+        --text-color: var(--text-color-dark);
+        --border-color: var(--border-color-dark);
+        --warning-container-bg: var(--warning-container-bg-dark);
+        --advanced-info-bg: var(--advanced-info-bg-dark);
+        --button-bg: var(--button-bg-dark);
+        --button-active-bg:var(--button-active-bg-dark);
+        --button-text: var(--button-text-dark);
+        --leave-site-btn-bg: var(--leave-site-btn-bg-dark);
+        --leave-site-btn-border-color: var(--leave-site-btn-border-color-dark);
+        --leave-site-btn-shadow-color: var(--leave-site-btn-shadow-color-dark);
+        --accept-risk-color: var(--accept-risk-color-dark);
+    }
+}
