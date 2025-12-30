@@ -1,0 +1,14 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test-unit": "jasmine --config=unit-test/config.json"
+  },
+  "dependencies": {
+    "json-schema-to-typescript": "^15.0.4"
+  },
+  "devDependencies": {
+    "jasmine": "^5.8.0",
+    "@types/jasmine": "^5.1.8"
+  }
+}
