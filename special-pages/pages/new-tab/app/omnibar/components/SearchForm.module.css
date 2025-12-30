@@ -1,0 +1,26 @@
+.inputContainer {
+    align-items: center;
+    display: flex;
+    padding: var(--sp-1);
+
+    svg {
+        height: var(--sp-4);
+        margin: var(--sp-2);
+        width: var(--sp-4);
+    }
+}
+
+.input {
+    --focus-state: 0; /* see useBlurWorkaround.js */
+    background: none;
+    border: none;
+    color: var(--ntp-text-normal);
+    flex: 1 0 0;
+    height: var(--sp-8);
+    padding: 0;
+
+    &:focus {
+        --focus-state: 1; /* see useBlurWorkaround.js */
+        outline: none;
+    }
+}
