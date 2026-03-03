@@ -89,13 +89,13 @@ jobs:
             - name: Install Playwright Browsers
               run: npx playwright install --with-deps
             - run: npm run test-int-x -w ${{ matrix.workspace }}
-            - uses: actions/upload-artifact@v6
+            - uses: actions/upload-artifact@v7
               if: ${{ always() && matrix.workspace == 'special-pages' }}
               with:
                   name: tests-playwright-report-pages
                   path: special-pages/playwright-report
                   retention-days: 5
-            - uses: actions/upload-artifact@v6
+            - uses: actions/upload-artifact@v7
               if: ${{ always() && matrix.workspace == 'injected' }}
               with:
                   name: tests-playwright-report-injected
